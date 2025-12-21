@@ -13,31 +13,20 @@ class GameViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        if let view = self.view as! SKView? {
-            
-            // Load the scene when you open the game
+
+        if let view = self.view as? SKView {
             let scene = MapScene(size: CGSize(width: 1536, height: 2048))
-            // Set the scale mode to scale to fit the window
             scene.scaleMode = .aspectFill
-                
-            // Present the scene
             view.presentScene(scene)
-            
-            
+
             view.ignoresSiblingOrder = true
-            
             view.showsFPS = true
             view.showsNodeCount = true
         }
     }
 
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
-        if UIDevice.current.userInterfaceIdiom == .phone {
-            return .allButUpsideDown
-        } else {
-            return .all
-        }
+        return UIDevice.current.userInterfaceIdiom == .phone ? .allButUpsideDown : .all
     }
 
     override var prefersStatusBarHidden: Bool {

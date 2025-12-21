@@ -8,414 +8,227 @@
 import SpriteKit
 import GameplayKit
 
-var gameScore = 0
 
+class GameScene: SKScene, SKPhysicsContactDelegate {
 
-class GameScene: SKScene, SKPhysicsContactDelegate{
-    
-    let scoreLabel = SKLabelNode(fontNamed: "Rye-Regular")
-    
-    var levelNumber = 0
-    
-    var livesNumber = 5
-    let livesLabel = SKLabelNode(fontNamed: "Rye-Regular")
-    
-    let player = SKSpriteNode(imageNamed: "playerCharacter2")
-    
-    let bulletSound = SKAction.playSoundFileNamed("ToyGunSound.wav", waitForCompletion: false)//false - do not wait for the sound to finish playing, move on right away
-    let explosionSound = SKAction.playSoundFileNamed("PoofSound", waitForCompletion: false)
-    
-    let tapToStartLabel = SKLabelNode(fontNamed: "Rye-Regular")
-    
-    
-    
-    enum gameState{
-        case preGame
-        case inGame
-        case postGame
+    private let scoreLabel = SKLabelNode(fontNamed: "Rye-Regular")
+    private let livesLabel = SKLabelNode(fontNamed: "Rye-Regular")
+    private let player = SKSpriteNode(imageNamed: "playerCharacter2")
+    private let tapToStartLabel = SKLabelNode(fontNamed: "Rye-Regular")
+
+    private var levelNumber = 0
+    private var livesNumber = 5
+
+    private let bulletSound = SKAction.playSoundFileNamed("ToyGunSound.wav", waitForCompletion: false)
+    private let explosionSound = SKAction.playSoundFileNamed("PoofSound", waitForCompletion: false)
+
+    private enum GameState {
+        case preGame, inGame, postGame
     }
-    var currentGameState = gameState.preGame
-    
-    
-    struct PhysicsCategories{
-        static let None : UInt32 = 0
-        static let Player : UInt32 = 0b1//1
-        static let Bullet: UInt32 = 0b10//2
-        static let Enemy : UInt32 = 0b100//4
+    private var currentGameState = GameState.preGame
+
+    private struct PhysicsCategories {
+        static let None: UInt32 = 0
+        static let Player: UInt32 = 0b1
+        static let Bullet: UInt32 = 0b10
+        static let Enemy: UInt32 = 0b100
     }
-    
-    
-    
-    
-    
-    //RANDOMISE
-    func random() -> CGFloat {
-        return CGFloat(Float(arc4random()) / 0xFFFFFFFF)
-    }
-    func random(min min: CGFloat, max: CGFloat) -> CGFloat {
-        return random() * (max - min) + min
-    }
-    
-    
-    
-    
-    
-    let gameArea: CGRect
-    
-    //SETTING UP PLAYABLE AREA
-    override init(size: CGSize){
-        let maxAspectRatio: CGFloat = 16.0/9.0
+
+    private let gameArea: CGRect
+
+    override init(size: CGSize) {
+        let maxAspectRatio: CGFloat = 16.0 / 9.0
         let playableWidth = size.height / maxAspectRatio
-        let margin = (size.width - playableWidth)/2
+        let margin = (size.width - playableWidth) / 2
         gameArea = CGRect(x: margin, y: 0, width: playableWidth, height: size.height)
-        
         super.init(size: size)
     }
+
     required init?(coder aDecoder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
-    
-    
-    
-    //BACKGROUND & PLAYER
-    override func didMove(to view: SKView){//setting up background and player
-        
-        gameScore = 0
-        
-        self.physicsWorld.contactDelegate = self//Contact
-        
-        let background = SKSpriteNode(imageNamed: "ShootTheDuckGameBackground")//which image
-        background.size = self.size//       same size as the scene
-        background.position = CGPoint(x: self.size.width/2, y: self.size.height/2)//need to find the centrepoint
-        background.zPosition = 0
-        self.addChild(background)//         make background
-        
-        let background1 = SKSpriteNode(imageNamed: "ShootTheDuckGameBackground1")
-        background1.size = self.size
-        background1.position = CGPoint(x: self.size.width/2, y: self.size.height/2)
-        background1.zPosition = 2
-        self.addChild(background1)
-        
-        player.setScale(2)
-        player.position = CGPoint(x: self.size.width/2, y: self.size.height*0.2)//20% up
-        player.zPosition = 3//              for layers
-        
-        player.physicsBody = SKPhysicsBody(rectangleOf: player.size)//Contact
-        player.physicsBody!.affectedByGravity = false//not affected by gravity
-        player.physicsBody!.categoryBitMask = PhysicsCategories.Player
-        player.physicsBody!.collisionBitMask = PhysicsCategories.None
-        player.physicsBody!.contactTestBitMask = PhysicsCategories.Enemy
-        
-        self.addChild(player)//             make player
-        
-        
-        //  LABELS
-        
-        scoreLabel.text = "Score: 0"
-        scoreLabel.fontSize = 50
-        scoreLabel.fontColor = SKColor.white
-        scoreLabel.horizontalAlignmentMode = SKLabelHorizontalAlignmentMode.left
-        scoreLabel.position = CGPoint(x: self.size.width*0.3, y:self.size.height + scoreLabel.frame.size.height)
-        scoreLabel.zPosition = 100
-        self.addChild(scoreLabel)
-        
-        livesLabel.text = "Lives: \(livesNumber)"
-        livesLabel.fontSize = 50
-        livesLabel.fontColor = SKColor.white
-        livesLabel.horizontalAlignmentMode = SKLabelHorizontalAlignmentMode.right
-        livesLabel.position = CGPoint(x: self.size.width*0.7, y: self.size.height + livesLabel.frame.size.height)
-        livesLabel.zPosition = 100
-        self.addChild(livesLabel)
-        
-        let moveOntoScreenAction = SKAction.moveTo(y: self.size.height*0.9, duration: 0.3)
-        scoreLabel.run(moveOntoScreenAction)
-        livesLabel.run(moveOntoScreenAction)//label will move onto the screen
-        
 
-        tapToStartLabel.text = "Tap to begin"
-        tapToStartLabel.fontSize = 100
-        tapToStartLabel.fontColor = SKColor.white
-        tapToStartLabel.zPosition = 6
-        tapToStartLabel.position = CGPoint(x: self.size.width/2, y: self.size.height/2)
-        tapToStartLabel.alpha = 0//see through
-        self.addChild(tapToStartLabel)
-        
-        let fadeInAction = SKAction.fadeIn(withDuration: 0.3)
-        tapToStartLabel.run(fadeInAction)//label will fade in onto the screen
-        
-        //startNewLevel()
+    override func didMove(to view: SKView) {
+        setupScene()
     }
-    
-    func startGame(){
-        
-        currentGameState = gameState.inGame
-        
-        let fadeOutAction = SKAction.fadeOut(withDuration: 0.5)
-        let deleteAction = SKAction.removeFromParent()
-        let deleteSequence = SKAction.sequence([fadeOutAction, deleteAction])
-        tapToStartLabel.run(deleteSequence)
-        
-        let moveEnemyOntoScreenAction = SKAction.moveTo(y: self.size.width*0.35, duration: 0.5)
-        let startLevelAction = SKAction.run(_:startNewLevel)
-        let startGameSequence = SKAction.sequence([moveEnemyOntoScreenAction, startLevelAction])
-        player.run(_:startGameSequence)
-        
-        
-        
+
+    private func setupScene() {
+        GameManager.shared.resetScore()
+        physicsWorld.contactDelegate = self
+
+        setupBackground()
+        setupPlayer()
+        setupLabels()
+        setupTapToStartLabel()
     }
-    
-    //ADD SCORE
-    func addScore(){
-        gameScore += 1
-        scoreLabel.text = "Score: \(gameScore)"
-        
-        if gameScore == 10 || gameScore == 25 || gameScore == 50{
-            startNewLevel()
-        }
-        
+
+    private func setupBackground() {
+        addChild(createBackground(imageName: GameConstants.Images.gameBackground, zPosition: 0))
+        addChild(createBackground(imageName: GameConstants.Images.gameBackground1, zPosition: 2))
     }
-    
-    //LOSE A LIFE
-    func loseALife(){
-        livesNumber -= 1
+
+    private func setupPlayer() {
+        player.setScale(GameConstants.Physics.playerScale)
+        player.position = CGPoint(x: size.width / 2, y: size.height * 0.2)
+        player.zPosition = 3
+        player.physicsBody = SKPhysicsBody(rectangleOf: player.size)
+        player.physicsBody?.affectedByGravity = false
+        player.physicsBody?.categoryBitMask = PhysicsCategories.Player
+        player.physicsBody?.collisionBitMask = PhysicsCategories.None
+        player.physicsBody?.contactTestBitMask = PhysicsCategories.Enemy
+        addChild(player)
+    }
+
+    private func setupLabels() {
+        scoreLabel.text = "Score: 0"
+        scoreLabel.fontSize = GameConstants.Layout.scoreFontSize
+        scoreLabel.fontColor = .white
+        scoreLabel.horizontalAlignmentMode = .left
+        scoreLabel.position = CGPoint(x: size.width * 0.3, y: size.height * 0.9)
+        scoreLabel.zPosition = 100
+        addChild(scoreLabel)
+
         livesLabel.text = "Lives: \(livesNumber)"
-        
-        let scaleUp = SKAction.scale(to: 1.2, duration: 0.2)
-        let scaleDown = SKAction.scale(to: 1, duration: 0.2)
-        let scaleSequence = SKAction.sequence([scaleUp, scaleDown])
-        livesLabel.run(scaleSequence)
-        
-        if livesNumber == 0{
-            runGameOver()
-        }
+        livesLabel.fontSize = GameConstants.Layout.scoreFontSize
+        livesLabel.fontColor = .white
+        livesLabel.horizontalAlignmentMode = .right
+        livesLabel.position = CGPoint(x: size.width * 0.7, y: size.height * 0.9)
+        livesLabel.zPosition = 100
+        addChild(livesLabel)
     }
-    
-    //GAME OVER
-    func runGameOver(){
-        currentGameState = gameState.postGame
-        
-        self.removeAllActions()
-        
-        self.enumerateChildNodes(withName: "Bullet"){
-            bullet, stop in
-            bullet.removeAllActions()
-        }
-        
-        self.enumerateChildNodes(withName: "Enemy"){
-            enemy, stop in
-            enemy.removeAllActions()
-        }
-        
-        let changSceneAction = SKAction.run(changeScene)
-        let waitToChangeScene = SKAction.wait(forDuration: 1)
-        let changeSceneSequence = SKAction.sequence([waitToChangeScene, changSceneAction])
-        self.run(changeSceneSequence)
-        
-        
-        
+
+    private func setupTapToStartLabel() {
+        tapToStartLabel.text = "Tap to begin"
+        tapToStartLabel.fontSize = GameConstants.Layout.tapToStartFontSize
+        tapToStartLabel.fontColor = .white
+        tapToStartLabel.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        tapToStartLabel.zPosition = 6
+        addChild(tapToStartLabel)
     }
-    
-    func changeScene(){
-        let sceneToMoveTo = GameOverScene(size: self.size)
-        sceneToMoveTo.scaleMode = self.scaleMode
-        let myTransition = SKTransition.fade(withDuration: 0.5)
-        self.view!.presentScene(sceneToMoveTo, transition: myTransition)
+
+    private func startGame() {
+        currentGameState = .inGame
+        tapToStartLabel.run(SKAction.sequence([.fadeOut(withDuration: 0.5), .removeFromParent()]))
+        startNewLevel()
     }
-    
-    //SOMEONE GOT HIT
-    func didBegin(_ contact: SKPhysicsContact){
-        var body1 = SKPhysicsBody()
-        var body2 = SKPhysicsBody()
-        
-        //put in numerical order
-        if contact.bodyA.categoryBitMask < contact.bodyB.categoryBitMask{
-            body1 = contact.bodyA
-            body2 = contact.bodyB
-        }else{
-            body1 = contact.bodyB
-            body2 = contact.bodyA
-        }
-        
-        //The enemy has hit the player
-        /*
-        if body1.categoryBitMask == PhysicsCategories.Player && body2.categoryBitMask == PhysicsCategories.Enemy{
-            
-            if body1.node != nil{//preventing a crash, in case two enemies get hit
-                spawnExplosion(spawnPosition: body1.node!.position)
-            }
-            if body2.node != nil{//doesn't equal nothing
-                spawnExplosion(spawnPosition: body2.node!.position)
-            }
-            
-            body1.node?.removeFromParent()
-            body2.node?.removeFromParent()
-         
-            runGameOver()
-        }
-         */
-        
-        //The bullet has hit the enemy
-        if body1.categoryBitMask == PhysicsCategories.Bullet && body2.categoryBitMask == PhysicsCategories.Enemy{
-            
-            addScore()
-            
-            if body2.node != nil{
-                spawnExplosion(spawnPosition: body2.node!.position)
-            }
-            
-            body1.node?.removeFromParent()//? - avoiding a glitch
-            body2.node?.removeFromParent()
-        }
-    }
-    
-    //EXPLOSION
-    func spawnExplosion(spawnPosition: CGPoint){
-        let explosion = SKSpriteNode(imageNamed: "explosionPoof")
-        explosion.position = spawnPosition
-        explosion.zPosition = 4
-        
-        explosion.setScale(0)
-        self.addChild(explosion)
-        
-        let scaleIn = SKAction.scale(to:1.2, duration: 0.2)
-        let fadeOut = SKAction.fadeOut(withDuration: 0.2)
-        let delete = SKAction.removeFromParent()
-        
-        let explosionSequence = SKAction.sequence([explosionSound, scaleIn, fadeOut, delete])
-        
-        explosion.run(_:explosionSequence)
-        
-        
-        
-        
-    }
-    
-    
-    //SPAWN ENEMIES
-    func startNewLevel(){
-        
+
+    private func startNewLevel() {
         levelNumber += 1
-        if self.action(forKey: "spawningEnemies") != nil{
-            self.removeAction(forKey: "spawningEnemies")
-        }
-        var levelDuration = TimeInterval()
-        switch levelNumber{
-        case 1: levelDuration = 1.2
-        case 2: levelDuration = 1
-        case 3: levelDuration = 0.8
-        case 4: levelDuration = 0.5
-        default: levelDuration = 0.5
-        }
-        
+        let levelDuration: TimeInterval = GameConstants.Game.levelDurations[min(levelNumber - 1, GameConstants.Game.levelDurations.count - 1)]
+
         let spawn = SKAction.run(spawnEnemy)
         let waitToSpawn = SKAction.wait(forDuration: levelDuration)
         let spawnSequence = SKAction.sequence([waitToSpawn, spawn])
-        let spawnForever = SKAction.repeatForever(spawnSequence)
-        self.run(spawnForever, withKey: "spawningEnemies")
+        run(.repeatForever(spawnSequence), withKey: "spawningEnemies")
     }
-    
-    
-    //BULLETS
-    func fireBullet(){
-        let bullet = SKSpriteNode(imageNamed: "bullet")
-        bullet.name = "Bullet"//ref for runGameOver
-        bullet.setScale(1)
-        bullet.position = player.position
-        
-        bullet.physicsBody = SKPhysicsBody(rectangleOf: bullet.size)//Contact
-        bullet.physicsBody!.affectedByGravity = false//not affected by gravity
-        bullet.physicsBody!.categoryBitMask = PhysicsCategories.Bullet
-        bullet.physicsBody!.collisionBitMask = PhysicsCategories.None
-        bullet.physicsBody!.contactTestBitMask = PhysicsCategories.Enemy
-        
-        self.addChild(bullet)
-        
-        //                                  moving the bullet up the screen & deleting it
-        let moveBullet = SKAction.moveTo(y: self.size.height + bullet.size.height, duration: 1)
-        let deleteBullet = SKAction.removeFromParent()
-        let bulletSequence = SKAction.sequence([bulletSound, moveBullet, deleteBullet])
-        bullet.run(bulletSequence)//        starts the sequence
-    }
-    
-    
-    
-    //ENEMIES
-    func spawnEnemy(){
-        let randomYStart = random(min: CGRectGetMinY(gameArea)+self.size.height*0.35,max: CGRectGetMaxY(gameArea)-self.size.height*0.3)
-        let randomYEnd = random(min: CGRectGetMinY(gameArea)+self.size.height*0.35,max: CGRectGetMaxY(gameArea)-self.size.height*0.3)
-        //make them move on the shelves
-        
-        //let startPoint = CGPoint(x: self.size.width * 1.2, y: randomYStart)
-        //let endPoint = CGPoint(x: -self.size.width * 0.2, y: randomYEnd)
-        let startPoint = CGPoint(x: -self.size.width * 0.2, y: randomYStart)
-        let endPoint = CGPoint(x: self.size.width * 1.2, y: randomYEnd)
-        
-        let enemy = SKSpriteNode(imageNamed: "enemyDuckRight")
-        enemy.name = "Enemy"//ref for runGameOver
-        enemy.setScale(1.5)
+
+    private func spawnEnemy() {
+        let startPoint = CGPoint(x: -size.width * 0.2, y: random(min: gameArea.minY, max: gameArea.maxY))
+        let endPoint = CGPoint(x: size.width * 1.2, y: random(min: gameArea.minY, max: gameArea.maxY))
+
+        let enemy = SKSpriteNode(imageNamed: GameConstants.Images.enemy)
+        enemy.name = "Enemy"
+        enemy.setScale(GameConstants.Physics.enemyScale)
         enemy.position = startPoint
         enemy.zPosition = 2
-        
-        enemy.physicsBody = SKPhysicsBody(rectangleOf: enemy.size)//Contact
-        enemy.physicsBody!.affectedByGravity = false//not affected by gravity
-        enemy.physicsBody!.categoryBitMask = PhysicsCategories.Enemy
-        enemy.physicsBody!.collisionBitMask = PhysicsCategories.None
-        enemy.physicsBody!.contactTestBitMask = PhysicsCategories.Player | PhysicsCategories.Bullet
-        
-        self.addChild(enemy)
-        
-        let moveEnemy = SKAction.move(to: endPoint, duration: 4)
+        enemy.physicsBody = SKPhysicsBody(rectangleOf: enemy.size)
+        enemy.physicsBody?.affectedByGravity = false
+        enemy.physicsBody?.categoryBitMask = PhysicsCategories.Enemy
+        enemy.physicsBody?.collisionBitMask = PhysicsCategories.None
+        enemy.physicsBody?.contactTestBitMask = PhysicsCategories.Player | PhysicsCategories.Bullet
+        addChild(enemy)
+
+        let moveEnemy = SKAction.move(to: endPoint, duration: GameConstants.Game.enemyMoveDuration)
         let deleteEnemy = SKAction.removeFromParent()
         let loseALifeAction = SKAction.run(loseALife)
-        let enemySequence = SKAction.sequence([moveEnemy, deleteEnemy, loseALifeAction])
-        
-        if currentGameState == gameState.inGame{
-            enemy.run(enemySequence)
-        }
-        
-        let dx = endPoint.x - startPoint.x
-        let dy = endPoint.y - startPoint.y
-        let amountToRotate = atan2(dy, dx)
-        enemy.zRotation = amountToRotate
+        enemy.run(.sequence([moveEnemy, deleteEnemy, loseALifeAction]))
     }
-    
-    
-    
-    //FIRE WHEN CLICKED, move this function up to fix bug, possibly
+
+    private func loseALife() {
+        livesNumber -= 1
+        livesLabel.text = "Lives: \(livesNumber)"
+
+        if livesNumber == 0 {
+            runGameOver()
+        }
+    }
+
+    private func runGameOver() {
+        currentGameState = .postGame
+        removeAllActions()
+        enumerateChildNodes(withName: "Bullet") { $0.removeAllActions() }
+        enumerateChildNodes(withName: "Enemy") { $0.removeAllActions() }
+        run(.sequence([.wait(forDuration: 1), .run { self.transitionToScene(GameOverScene(size: self.size)) }]))
+    }
+
+
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        
-        if currentGameState == gameState.preGame{
+        if currentGameState == .preGame {
             startGame()
-        }
-        
-        else if currentGameState == gameState.inGame{
-            fireBullet()//             calls the func to begin
+        } else if currentGameState == .inGame {
+            fireBullet()
         }
     }
-        
-    
-    //MOVE PLAYER SIDE-TO-SIDE
+
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-        for touch: AnyObject in touches{
-            let pointOfTouch = touch.location(in: self)//   where touching rn
-            let previousPointOfTouch = touch.previousLocation(in: self)//where touching before
-            
-            let amountDragged = pointOfTouch.x - previousPointOfTouch.x
-            
-            if currentGameState == gameState.inGame{
-                player.position.x += amountDragged// will move the player
-            }
-            
-            
-            //                               has the player left the playable area?
-            if player.position.x > CGRectGetMaxX(gameArea) - player.size.width/2{
-                player.position.x = CGRectGetMaxX(gameArea) - player.size.width/2
-            }
-            if player.position.x < CGRectGetMinX(gameArea) + player.size.width/2{
-                player.position.x = CGRectGetMinX(gameArea) + player.size.width/2
+        guard currentGameState == .inGame, let touch = touches.first else { return }
+
+        let pointOfTouch = touch.location(in: self)
+        let previousPointOfTouch = touch.previousLocation(in: self)
+        let amountDragged = pointOfTouch.x - previousPointOfTouch.x
+
+        player.position.x += amountDragged
+
+        // Keep player within game area bounds
+        let minX = gameArea.minX + player.size.width / 2
+        let maxX = gameArea.maxX - player.size.width / 2
+        player.position.x = max(minX, min(maxX, player.position.x))
+    }
+
+    private func fireBullet() {
+        let bullet = SKSpriteNode(imageNamed: GameConstants.Images.bullet)
+        bullet.name = "Bullet"
+        bullet.setScale(GameConstants.Physics.bulletScale)
+        bullet.position = player.position
+        bullet.physicsBody = SKPhysicsBody(rectangleOf: bullet.size)
+        bullet.physicsBody?.affectedByGravity = false
+        bullet.physicsBody?.categoryBitMask = PhysicsCategories.Bullet
+        bullet.physicsBody?.collisionBitMask = PhysicsCategories.None
+        bullet.physicsBody?.contactTestBitMask = PhysicsCategories.Enemy
+        addChild(bullet)
+
+        let moveBullet = SKAction.moveTo(y: size.height + bullet.size.height, duration: GameConstants.Game.bulletMoveDuration)
+        bullet.run(.sequence([bulletSound, moveBullet, .removeFromParent()]))
+    }
+
+    private func random(min: CGFloat, max: CGFloat) -> CGFloat {
+        return CGFloat.random(in: min...max)
+    }
+
+    func didBegin(_ contact: SKPhysicsContact) {
+        let (body1, body2) = contact.bodyA.categoryBitMask < contact.bodyB.categoryBitMask ? (contact.bodyA, contact.bodyB) : (contact.bodyB, contact.bodyA)
+
+        if body1.categoryBitMask == PhysicsCategories.Bullet && body2.categoryBitMask == PhysicsCategories.Enemy {
+            GameManager.shared.addToScore()
+            scoreLabel.text = "Score: \(GameManager.shared.currentScore)"
+            spawnExplosion(at: body2.node?.position)
+            body1.node?.removeFromParent()
+            body2.node?.removeFromParent()
+
+            // Check for level progression
+            if GameManager.shared.shouldLevelUp() {
+                startNewLevel()
             }
         }
     }
-    //add a button to exit
-    
+
+    private func spawnExplosion(at position: CGPoint?) {
+        guard let position = position else { return }
+        let explosion = SKSpriteNode(imageNamed: GameConstants.Images.explosion)
+        explosion.position = position
+        explosion.zPosition = 4
+        explosion.setScale(0)
+        addChild(explosion)
+        explosion.run(.sequence([explosionSound, .scale(to: 1.2, duration: 0.2), .fadeOut(withDuration: 0.2), .removeFromParent()]))
+    }
 }
