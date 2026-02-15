@@ -13,7 +13,9 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
 
     private let scoreLabel = SKLabelNode(fontNamed: "Rye-Regular")
     private let livesLabel = SKLabelNode(fontNamed: "Rye-Regular")
-    private let player = SKSpriteNode(imageNamed: "playerCharacter2")
+    private let exitLabel = SKLabelNode(fontNamed: "Rye-Regular")
+    // Will be initialized from the selected character (or default) in setupPlayer()
+    private var player = SKSpriteNode()
     private let tapToStartLabel = SKLabelNode(fontNamed: "Rye-Regular")
 
     private var levelNumber = 0
@@ -64,13 +66,22 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
 
     private func setupBackground() {
         addChild(createBackground(imageName: GameConstants.Images.gameBackground, zPosition: 0))
-        addChild(createBackground(imageName: GameConstants.Images.gameBackground1, zPosition: 2))
+        addChild(createBackground(imageName: GameConstants.Images.gameBackground1, zPosition: 3))
     }
 
     private func setupPlayer() {
+        if let selected = GameManager.shared.selectedCharacter {
+            player = selected.makeSprite()
+        } else {
+            if let firstID = GameManager.shared.firstUnlockedCharacterID() {
+                let defaultCharacter = GameCharacter(imageName: firstID)
+                player = defaultCharacter.makeSprite()
+            }
+        }
+
         player.setScale(GameConstants.Physics.playerScale)
         player.position = CGPoint(x: size.width / 2, y: size.height * 0.2)
-        player.zPosition = 3
+        player.zPosition = 8
         player.physicsBody = SKPhysicsBody(rectangleOf: player.size)
         player.physicsBody?.affectedByGravity = false
         player.physicsBody?.categoryBitMask = PhysicsCategories.Player
@@ -95,6 +106,15 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         livesLabel.position = CGPoint(x: size.width * 0.7, y: size.height * 0.9)
         livesLabel.zPosition = 100
         addChild(livesLabel)
+        
+        exitLabel.text = "Exit"
+        exitLabel.fontSize = GameConstants.Layout.buttonFontSize
+        exitLabel.fontColor = .white
+        exitLabel.position = CGPoint(x: size.width / 2, y: size.height / 7 - GameConstants.Layout.buttonYOffset)
+        exitLabel.name = "exitButton"
+        exitLabel.zPosition = 100
+        addChild(exitLabel)
+        //here
     }
 
     private func setupTapToStartLabel() {
@@ -123,8 +143,19 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     }
 
     private func spawnEnemy() {
-        let startPoint = CGPoint(x: -size.width * 0.2, y: random(min: gameArea.minY, max: gameArea.maxY))
-        let endPoint = CGPoint(x: size.width * 1.2, y: random(min: gameArea.minY, max: gameArea.maxY))
+        let yPositions: [CGFloat] = [
+            gameArea.minY + gameArea.height * 0.41,
+            gameArea.minY + gameArea.height * 0.49,
+            gameArea.minY + gameArea.height * 0.59,
+            gameArea.minY + gameArea.height * 0.69
+        ]
+        
+        //Ducks are moving from left to right only - change that :)
+        
+        let randomY = yPositions.randomElement()!
+
+        let startPoint = CGPoint(x: -size.width * 0.2, y: randomY)
+        let endPoint = CGPoint(x: size.width * 1.2, y: randomY)
 
         let enemy = SKSpriteNode(imageNamed: GameConstants.Images.enemy)
         enemy.name = "Enemy"
@@ -156,13 +187,23 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     private func runGameOver() {
         currentGameState = .postGame
         removeAllActions()
-        enumerateChildNodes(withName: "Bullet") { $0.removeAllActions() }
-        enumerateChildNodes(withName: "Enemy") { $0.removeAllActions() }
+        enumerateChildNodes(withName: "Bullet") { node, _ in
+            node.removeAllActions()
+        }
+        enumerateChildNodes(withName: "Enemy") { node, _ in
+            node.removeAllActions()
+        }
         run(.sequence([.wait(forDuration: 1), .run { self.transitionToScene(GameOverScene(size: self.size)) }]))
     }
 
-
+    
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        handleTouch(touches) { nodeName in
+            if nodeName == "exitButton" {
+                self.transitionToScene(MapScene(size: self.size))
+            }
+        }
+
         if currentGameState == .preGame {
             startGame()
         } else if currentGameState == .inGame {
@@ -195,6 +236,7 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         bullet.physicsBody?.categoryBitMask = PhysicsCategories.Bullet
         bullet.physicsBody?.collisionBitMask = PhysicsCategories.None
         bullet.physicsBody?.contactTestBitMask = PhysicsCategories.Enemy
+        bullet.zPosition = 500
         addChild(bullet)
 
         let moveBullet = SKAction.moveTo(y: size.height + bullet.size.height, duration: GameConstants.Game.bulletMoveDuration)
@@ -226,7 +268,7 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         guard let position = position else { return }
         let explosion = SKSpriteNode(imageNamed: GameConstants.Images.explosion)
         explosion.position = position
-        explosion.zPosition = 4
+        explosion.zPosition = 100
         explosion.setScale(0)
         addChild(explosion)
         explosion.run(.sequence([explosionSound, .scale(to: 1.2, duration: 0.2), .fadeOut(withDuration: 0.2), .removeFromParent()]))

@@ -23,9 +23,9 @@ struct GameConstants {
     }
 
     struct Physics {
-        static let playerScale: CGFloat = 2.0
-        static let enemyScale: CGFloat = 1.5
-        static let bulletScale: CGFloat = 1.0
+        static let playerScale: CGFloat = 0.8
+        static let enemyScale: CGFloat = 1.0
+        static let bulletScale: CGFloat = 0.5
     }
 
     struct Game {
@@ -43,14 +43,15 @@ struct GameConstants {
     }
 
     struct Images {
-        static let player = "playerCharacter2"
-        static let enemy = "enemyDuckRight"
-        static let bullet = "bullet"
+        //static let player = "playerCharacter2"
+        static let enemy = "DuckImage"
+        static let bullet = "StarsShooting"
         static let explosion = "explosionPoof"
-        static let mapBackground = "mapBackground"
-        static let gameBackground = "ShootTheDuckGameBackground"
-        static let gameBackground1 = "ShootTheDuckGameBackground1"
-        static let candyBackground = "CandyFlossGameBackground"
-        static let background = "background"
+        static let mapBackground = "BackgroundTest "
+        static let gameBackground = "DucksBackgroundBack"
+        static let gameBackground1 = "DucksBackgroundFront"
+        static let candyBackground = "CandyBackgroundBack"
+        static let candyBackground1 = "CandyBackgroundFront"
+        static let background = "GameOverBackground"
     }
 }

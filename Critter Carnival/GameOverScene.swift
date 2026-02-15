@@ -14,8 +14,12 @@ class GameOverScene: SKScene {
         setupLabels()
         setupButtons()
         recordHighScore()
+        recordTotalPoints()
+        starsFalling()
     }
 
+    var finalScore: Int = 0
+    
     private func setupBackground() {
         addChild(createBackground(imageName: GameConstants.Images.background))
     }
@@ -34,6 +38,35 @@ class GameOverScene: SKScene {
         ))
     }
 
+    private func starsFalling() {
+        let spawn = SKAction.run {
+            [weak self] in//don't hold in memory if it's gone
+            guard let self = self else { return }
+            
+            let sprite = SKSpriteNode(imageNamed: "StarsFalling")
+            sprite.zPosition = 10
+            sprite.position = CGPoint(
+                x: size.width / 2,
+                y: size.height + sprite.size.height
+            )
+            
+            addChild(sprite)
+            
+            let fall = SKAction.moveTo(
+                y: -sprite.size.height,
+                duration: 12
+            )
+            
+            let remove = SKAction.removeFromParent()
+            sprite.run(.sequence([fall, remove]))
+        }
+        
+        let wait = SKAction.wait(forDuration: 3.5)
+        
+        run(.repeat(.sequence([spawn, wait]), count: 2))
+    }
+    
+    
     private func setupButtons() {
         addChild(createLabel(
             text: "Restart",
@@ -57,6 +90,16 @@ class GameOverScene: SKScene {
             text: "High Score: \(GameManager.shared.highScore)",
             fontSize: GameConstants.Layout.scoreFontSize,
             position: CGPoint(x: size.width / 2, y: size.height * 0.45)
+        ))
+    }
+    
+    private func recordTotalPoints() {
+        GameManager.shared.updateTotalPointsEarned()
+
+        addChild(createLabel(
+            text: "Total Points: \(GameManager.shared.totalPointsEarned)",
+            fontSize: GameConstants.Layout.scoreFontSize,
+            position: CGPoint(x: size.width / 2, y: size.height * 0.50)
         ))
     }
 

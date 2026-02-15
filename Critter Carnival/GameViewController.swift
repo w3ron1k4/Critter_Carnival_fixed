@@ -25,6 +25,7 @@ class GameViewController: UIViewController {
         }
     }
 
+    
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
         return UIDevice.current.userInterfaceIdiom == .phone ? .allButUpsideDown : .all
     }

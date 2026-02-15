@@ -23,7 +23,7 @@ extension SKScene {
         position: CGPoint,
         name: String? = nil,
         fontName: String = "Rye-Regular",
-        fontColor: UIColor = .white,
+        fontColor: UIColor = .init(red: 98 / 255, green: 64 / 255, blue: 124 / 255, alpha: 1),
         zPosition: CGFloat = 1,
         horizontalAlignment: SKLabelHorizontalAlignmentMode = .center
     ) -> SKLabelNode {
@@ -36,6 +36,21 @@ extension SKScene {
         label.name = name
         label.horizontalAlignmentMode = horizontalAlignment
         return label
+    }
+    
+    func createImageButton(
+        imageName: String,
+        position: CGPoint,
+        name: String,
+        scale: CGFloat = 0.9
+    ) -> SKSpriteNode {
+        let button = SKSpriteNode(imageNamed: imageName)
+        button.position = position
+        button.name = name
+        button.setScale(scale)
+        button.zPosition = 2
+        button.isUserInteractionEnabled = false   // important in SKScene
+        return button
     }
 
     // MARK: - Background Creation
