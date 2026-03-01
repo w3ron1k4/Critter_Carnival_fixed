@@ -9,22 +9,58 @@ import SpriteKit
 
 extension SKScene {
 
-    // MARK: - Scene Transitions
+   
     func transitionToScene(_ scene: SKScene, duration: TimeInterval = GameConstants.Game.transitionDuration) {
         scene.scaleMode = scaleMode
         let transition = SKTransition.fade(withDuration: duration)
         view?.presentScene(scene, transition: transition)
     }
 
-    // MARK: - Label Creation
+    struct mainColor {
+        static let primaryLabelColor = UIColor(
+            red: 98.0 / 255.0,
+            green: 64.0 / 255.0,
+            blue: 124.0 / 255.0,
+            alpha: 1.0
+        )
+        
+        static let secondaryLabelColor = UIColor(
+            red: 244.0 / 255.0,
+            green: 195.0 / 255.0,
+            blue: 116.0 / 255.0,
+            alpha: 1.0
+        )
+    }
+    
     func createLabel(
         text: String,
         fontSize: CGFloat,
         position: CGPoint,
         name: String? = nil,
         fontName: String = "Rye-Regular",
-        fontColor: UIColor = .init(red: 98 / 255, green: 64 / 255, blue: 124 / 255, alpha: 1),
-        zPosition: CGFloat = 1,
+        fontColor: UIColor = mainColor.primaryLabelColor,
+        zPosition: CGFloat = 46,
+        horizontalAlignment: SKLabelHorizontalAlignmentMode = .center
+    ) -> SKLabelNode {
+        let label = SKLabelNode(fontNamed: fontName)
+        label.text = text
+        label.fontSize = fontSize
+        label.fontColor = fontColor
+        label.position = position
+        label.zPosition = zPosition
+        label.name = name
+        label.horizontalAlignmentMode = horizontalAlignment
+        return label
+    }
+    
+    func createLabel2(
+        text: String,
+        fontSize: CGFloat,
+        position: CGPoint,
+        name: String? = nil,
+        fontName: String = "Rye-Regular",
+        fontColor: UIColor = .white,
+        zPosition: CGFloat = 46,
         horizontalAlignment: SKLabelHorizontalAlignmentMode = .center
     ) -> SKLabelNode {
         let label = SKLabelNode(fontNamed: fontName)
@@ -48,10 +84,11 @@ extension SKScene {
         button.position = position
         button.name = name
         button.setScale(scale)
-        button.zPosition = 2
+        button.zPosition = 4
         button.isUserInteractionEnabled = false   // important in SKScene
         return button
     }
+    
 
     // MARK: - Background Creation
     func createBackground(imageName: String, zPosition: CGFloat = 0) -> SKSpriteNode {

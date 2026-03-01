@@ -6,13 +6,16 @@
 //
 
 import Foundation
+import SpriteKit
 
 class GameManager {
     static let shared = GameManager()
 
     private init() {}
+    
+    
 
-    // MARK: - Character Selection (persisted and read-only to consumers)
+    // MARK: Character Selection
 
     private let selectedCharacterKey = "selectedCharacterID"
 
@@ -46,7 +49,49 @@ class GameManager {
         selectedCharacterID = nil
     }
 
-    // MARK: - Score and Progress
+    var currentCharacter: GameCharacter {
+        if let selected = selectedCharacter {
+            return selected
+        } else if let firstUnlocked = firstUnlockedCharacterID() {
+            return GameCharacter(imageName: firstUnlocked)
+        } else {
+            fatalError("No unlocked characters available.")
+        }
+    }
+    
+    
+    
+    private let equippedItemsKey = "equippedItems"
+
+    var equippedItems: Set<String> {
+        get {
+            let saved = UserDefaults.standard.stringArray(forKey: equippedItemsKey) ?? []
+            return Set(saved)
+        }
+        set {
+            UserDefaults.standard.set(Array(newValue), forKey: equippedItemsKey)
+        }
+    }
+
+    func equipItem(_ itemName: String) {
+        var items = equippedItems
+        items.insert(itemName)
+        equippedItems = items
+    }
+
+    func unequipItem(_ itemName: String) {
+        var items = equippedItems
+        items.remove(itemName)
+        equippedItems = items
+    }
+
+    func isEquipped(_ itemName: String) -> Bool {
+        equippedItems.contains(itemName)
+    }
+
+
+    
+    // MARK: Score and Progress
 
     var currentScore = 0
 
@@ -112,10 +157,10 @@ class GameManager {
     
     
     func resetScore() {
-        currentScore = 1
+        currentScore = 0
     }
 
-    func addToScore(_ points: Int = 1) {
+    func addToScore(_ points: Int = 7) {
         currentScore += points
     }
 
@@ -133,11 +178,11 @@ class GameManager {
     func updateTotalPointsEarned() {
         totalPointsEarned += currentScore
         
-        if totalPointsEarned > 100 {
+        if totalPointsEarned > 300 {
             level = 4
-        } else if totalPointsEarned > 50 {
+        } else if totalPointsEarned > 200 {
             level = 3
-        } else if totalPointsEarned > 35 {
+        } else if totalPointsEarned > 100 {
             level = 2
         } else {
             level = 1
@@ -147,5 +192,15 @@ class GameManager {
     func shouldLevelUp() -> Bool {
         return GameConstants.Game.levelUpScores.contains(currentScore)
     }
+    //MARK: Music
+    
+    static func playMusic(named fileName: String, in scene: SKScene) {
+            let music = SKAudioNode(fileNamed: fileName)
+            music.autoplayLooped = true
+            scene.addChild(music)
+        }
+    
+    
+    
 }
-//add more levels
+
