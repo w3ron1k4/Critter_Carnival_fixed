@@ -16,19 +16,27 @@ class GameOverScene: SKScene {
         recordHighScore()
         recordTotalPoints()
         starsFalling()
+        
+        GameManager.playMusic(
+               named: GameConstants.Music.gameOver,
+               in: self
+        )
     }
 
     var finalScore: Int = 0
     
+    
     private func setupBackground() {
         addChild(createBackground(imageName: GameConstants.Images.background))
     }
+    
+   
 
     private func setupLabels() {
         addChild(createLabel(
             text: "Game Over",
             fontSize: GameConstants.Layout.gameOverFontSize,
-            position: CGPoint(x: size.width * 0.5, y: size.height * 0.7)
+            position: CGPoint(x: size.width * 0.5, y: size.height * 0.75)
         ))
 
         addChild(createLabel(
@@ -44,7 +52,7 @@ class GameOverScene: SKScene {
             guard let self = self else { return }
             
             let sprite = SKSpriteNode(imageNamed: "StarsFalling")
-            sprite.zPosition = 10
+            sprite.zPosition = 2
             sprite.position = CGPoint(
                 x: size.width / 2,
                 y: size.height + sprite.size.height
@@ -76,9 +84,10 @@ class GameOverScene: SKScene {
         ))
 
         addChild(createLabel(
-            text: "Exit",
+            text: "Exit...",
             fontSize: GameConstants.Layout.buttonFontSize,
-            position: CGPoint(x: size.width / 2, y: size.height / 2 - GameConstants.Layout.buttonYOffset),
+            position: CGPoint(x: size.width * GameConstants.Layout.exitButtonPosition.x,
+                              y: size.height * GameConstants.Layout.exitButtonPosition.y),
             name: "exitButton"
         ))
     }

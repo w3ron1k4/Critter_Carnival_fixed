@@ -15,7 +15,7 @@ class GameViewController: UIViewController {
         super.viewDidLoad()
 
         if let view = self.view as? SKView {
-            let scene = MapScene(size: CGSize(width: 1536, height: 2048))
+            let scene = StartScene(size: CGSize(width: 1536, height: 2048))
             scene.scaleMode = .aspectFill
             view.presentScene(scene)
 

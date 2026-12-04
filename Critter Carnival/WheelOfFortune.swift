@@ -12,15 +12,23 @@ class WheelOfFortune: SKScene {
     var wheel: SKSpriteNode!
     var isSpinning = false
     var prizes: [GameCharacter] = []
+    private let startLabel = SKLabelNode(fontNamed: "Rye-Regular")
+    private let exitLabel = SKLabelNode(fontNamed: "Rye-Regular")
 
     override func didMove(to view: SKView) {
-        backgroundColor = .cyan
-        
-        wheel = SKSpriteNode(imageNamed: "wheelImage") // your wheel asset name
-            wheel.position = CGPoint(x: size.width / 2, y: size.height / 2)
-            addChild(wheel)
-        
+        setupBackground()
         setupGameButtons()
+        GameManager.playMusic(
+               named: GameConstants.Music.happyMusic,
+               in: self
+        )
+        
+        wheel = SKSpriteNode(imageNamed: "TheWheel")
+        wheel.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        wheel.zPosition = 1
+        addChild(wheel)
+        
+    
         
         let allPrizes: [GameCharacter] = [
                    GameCharacter(imageName: "CharacterBunny"),
@@ -31,6 +39,10 @@ class WheelOfFortune: SKScene {
                prizes = allPrizes.filter { char in
                    !GameManager.shared.availableCharacters.contains(where: { $0.id == char.id })
                }
+    }
+    
+    private func setupBackground() {
+        addChild(createBackground(imageName: GameConstants.Images.theWheelBackground, zPosition: 0))
     }
     
     func spinWheel() {
@@ -52,8 +64,11 @@ class WheelOfFortune: SKScene {
         spinAction.timingMode = .easeOut
         
         wheel.run(spinAction) {
-            print("Player won \(wonCharacter)")
-            //i want to add a line here that will add the won prize to the inventory
+            let characterImage = SKSpriteNode(imageNamed: wonCharacter.id)
+            characterImage.position = CGPoint(x: self.size.width / 2, y: self.size.height * 0.65)
+                  characterImage.zPosition = 70
+                  self.addChild(characterImage)
+            
             self.prizes.remove(at: prizeIndex)
             self.showResultPopup(prize: wonCharacter.id)
             self.isSpinning = false
@@ -61,59 +76,63 @@ class WheelOfFortune: SKScene {
     }
     
     private func setupGameButtons() {
-        addChild(createLabel(
-            text: "Wheel of fortune",
-            fontSize: GameConstants.Layout.buttonFontSize,
-            position: CGPoint(x: size.width / 2, y: size.height / 2 + 300),
+    
+        let startButton = createImageButton(
+            imageName: "StartButton",
+            position: CGPoint(x: size.width / 2, y: size.height * 0.1),
             name: "SpinButton"
-        ))
+        )
+        startButton.zPosition = 45
+        addChild(startButton)
+            
+        startLabel.text = "SPIN THE WHEEL!"
+        startLabel.fontSize = 35
+        startLabel.fontColor = mainColor.primaryLabelColor
+        startLabel.horizontalAlignmentMode = .center
+        startLabel.verticalAlignmentMode = .center
+        startLabel.zPosition = 46
+        startLabel.position = .zero
+            
+        startButton.addChild(startLabel)
         
-        addChild(createLabel(
-            text: "Exit",
-            fontSize: GameConstants.Layout.buttonFontSize,
-            position: CGPoint(x: size.width / 2, y: size.height / 7 - GameConstants.Layout.buttonYOffset),
-            name: "exitButton",
-            zPosition: 5
-        ))
+
     }
     
     func showResultPopup(prize: String) {
         
-        // Dark overlay background
-        let overlay = SKSpriteNode(color: UIColor.black.withAlphaComponent(0.6),
-                                   size: size)
-        overlay.position = CGPoint(x: size.width / 2, y: size.height / 2)
-        overlay.zPosition = 100
-        overlay.name = "popupOverlay"
-        addChild(overlay)
+        let imageNode = SKSpriteNode(imageNamed: "LevelUpBackground")
+        imageNode.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        imageNode.zPosition = 50
+        addChild(imageNode)
         
-        // Popup frame
-        let popup = SKSpriteNode(color: .white,
-                                 size: CGSize(width: 300, height: 200))
-        popup.position = CGPoint(x: size.width / 2, y: size.height / 2)
-        popup.zPosition = 101
-        popup.name = "popupWindow"
-        popup.setScale(0)
-        addChild(popup)
         
-        let scaleUp = SKAction.scale(to: 1.0, duration: 0.3)
-        scaleUp.timingMode = .easeOut
-        popup.run(scaleUp)
+        /*addChild(createLabel2(
+            text: "Claim the prize",
+            fontSize: 35,
+            position: CGPoint(x: size.width / 2, y: size.height / 2 - 70),
+            name: "exitButton",
+            zPosition: 51
+        ))*/
         
-        // Prize label
-        let prizeLabel = SKLabelNode(text: "You won \(prize)!")
-        prizeLabel.fontColor = .black
-        prizeLabel.fontSize = 24
-        prizeLabel.position = CGPoint(x: 0, y: 0)
-        prizeLabel.verticalAlignmentMode = .center
-        popup.addChild(prizeLabel)
+        let exitButton = createImageButton(
+            imageName: "StartButton",
+            position: CGPoint(x: size.width / 2, y: size.height * 0.5),
+            name: "exitButton"
+        )
+        exitButton.zPosition = 52
+        addChild(exitButton)
+            
+        exitLabel.text = "CLAIM THE PRIZE!"
+        exitLabel.fontSize = 35
+        exitLabel.fontColor = mainColor.primaryLabelColor
+        exitLabel.horizontalAlignmentMode = .center
+        exitLabel.verticalAlignmentMode = .center
+        exitLabel.zPosition = 54
+        exitLabel.position = .zero
+            
+        exitButton.addChild(exitLabel)
         
-        let closeButton = SKLabelNode(text: "OK")
-        closeButton.fontColor = .red
-        closeButton.fontSize = 20
-        closeButton.position = CGPoint(x: 0, y: -60)
-        closeButton.name = "closePopup"
-        popup.addChild(closeButton)
+        
     }
     
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -124,6 +143,7 @@ class WheelOfFortune: SKScene {
         for node in nodesAtPoint {
             if node.name == "SpinButton" {
                 spinWheel()
+                childNode(withName: "SpinButton")?.removeFromParent()
             }
             if node.name == "closePopup" {
                 self.childNode(withName: "popupOverlay")?.removeFromParent()

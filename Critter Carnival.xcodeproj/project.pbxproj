@@ -20,7 +20,6 @@
 		851E9FFE2EB3F9EF00BC0DEA /* Critter_CarnivalUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 851E9FFD2EB3F9EF00BC0DEA /* Critter_CarnivalUITestsLaunchTests.swift */; };
 		8523A8972EBA8051000288DF /* PoofSound.wav in Resources */ = {isa = PBXBuildFile; fileRef = 8523A8962EBA8050000288DF /* PoofSound.wav */; };
 		8523A8992EBA894F000288DF /* Rye-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8523A8982EBA894F000288DF /* Rye-Regular.ttf */; };
-		85E231EA2EB518D500331871 /* ToyGunSound.wav in Resources */ = {isa = PBXBuildFile; fileRef = 85E231E92EB518D500331871 /* ToyGunSound.wav */; };
 		972571972EF8A6B600155295 /* GameConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 972571962EF8A6B600155295 /* GameConstants.swift */; };
 		972571992EF8A6C200155295 /* GameManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 972571982EF8A6C200155295 /* GameManager.swift */; };
 		9725719F2EF8A6D500155295 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 9725719B2EF8A6D500155295 /* LaunchScreen.storyboard */; };
@@ -29,12 +28,21 @@
 		972571A82EF8A73E00155295 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 972571A62EF8A73E00155295 /* Main.storyboard */; };
 		972571A92EF8A73E00155295 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 972571A42EF8A73E00155295 /* LaunchScreen.storyboard */; };
 		974308192F34145D007122E0 /* GameCharacter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 974308182F341455007122E0 /* GameCharacter.swift */; };
+		9755BECE2F4E177C0027490D /* happyMusic.aiff in Resources */ = {isa = PBXBuildFile; fileRef = 9755BECD2F4E177B0027490D /* happyMusic.aiff */; };
+		9756382F2F434AF70021FB25 /* StartScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9756382E2F434AEE0021FB25 /* StartScene.swift */; };
 		97623C0E2EF0A4F4008AEAB5 /* GameCCandyScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97623C0D2EF0A4E9008AEAB5 /* GameCCandyScene.swift */; };
+		97866F002F4A29FC00528CA1 /* ButtonAnimations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97866EFF2F4A29F200528CA1 /* ButtonAnimations.swift */; };
 		97955EF92ECCD47600C49622 /* GameOverScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97955EF82ECCD47600C49622 /* GameOverScene.swift */; };
 		97BE271B2F250201004E2B60 /* GameBaloonsScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97BE271A2F2501F5004E2B60 /* GameBaloonsScene.swift */; };
 		97BE271D2F252801004E2B60 /* DressUpScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97BE271C2F2527F4004E2B60 /* DressUpScene.swift */; };
 		97D08E8D2ED89F9E0074DFA0 /* MapScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97D08E8C2ED89F900074DFA0 /* MapScene.swift */; };
 		97DDBF5E2F1E79E60022D751 /* GameOverCCandyScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97DDBF5D2F1E79D40022D751 /* GameOverCCandyScene.swift */; };
+		97E026762F5085B100218960 /* gameOverSound.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 97E026752F5085B100218960 /* gameOverSound.mp3 */; };
+		97E026782F50896A00218960 /* mapSound.flac in Resources */ = {isa = PBXBuildFile; fileRef = 97E026772F50896A00218960 /* mapSound.flac */; };
+		97E0267A2F508AE100218960 /* gameSound.wav in Resources */ = {isa = PBXBuildFile; fileRef = 97E026792F508AE100218960 /* gameSound.wav */; };
+		97E0267C2F50914A00218960 /* ToyGunSound.wav in Resources */ = {isa = PBXBuildFile; fileRef = 97E0267B2F50914A00218960 /* ToyGunSound.wav */; };
+		97E0267E2F5097B900218960 /* ShopSound.wav in Resources */ = {isa = PBXBuildFile; fileRef = 97E0267D2F5097B900218960 /* ShopSound.wav */; };
+		97E026802F50989600218960 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 97E0267F2F50988A00218960 /* README.md */; };
 		97F8DDF02F41147900A39805 /* WheelOfFortune.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97F8DDEF2F41145D00A39805 /* WheelOfFortune.swift */; };
 /* End PBXBuildFile section */
 
@@ -73,7 +81,6 @@
 		8523A8962EBA8050000288DF /* PoofSound.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = PoofSound.wav; sourceTree = "<group>"; };
 		8523A8982EBA894F000288DF /* Rye-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Rye-Regular.ttf"; sourceTree = "<group>"; };
 		8523A89A2EBA8A8A000288DF /* Critter-Carnival-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Critter-Carnival-Info.plist"; sourceTree = SOURCE_ROOT; };
-		85E231E92EB518D500331871 /* ToyGunSound.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = ToyGunSound.wav; sourceTree = "<group>"; };
 		972571962EF8A6B600155295 /* GameConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameConstants.swift; sourceTree = "<group>"; };
 		972571982EF8A6C200155295 /* GameManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameManager.swift; sourceTree = "<group>"; };
 		9725719A2EF8A6D500155295 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
@@ -82,12 +89,21 @@
 		972571A32EF8A73E00155295 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		972571A52EF8A73E00155295 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Main.storyboard; sourceTree = "<group>"; };
 		974308182F341455007122E0 /* GameCharacter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCharacter.swift; sourceTree = "<group>"; };
+		9755BECD2F4E177B0027490D /* happyMusic.aiff */ = {isa = PBXFileReference; lastKnownFileType = audio.aiff; path = happyMusic.aiff; sourceTree = "<group>"; };
+		9756382E2F434AEE0021FB25 /* StartScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartScene.swift; sourceTree = "<group>"; };
 		97623C0D2EF0A4E9008AEAB5 /* GameCCandyScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCCandyScene.swift; sourceTree = "<group>"; };
+		97866EFF2F4A29F200528CA1 /* ButtonAnimations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ButtonAnimations.swift; sourceTree = "<group>"; };
 		97955EF82ECCD47600C49622 /* GameOverScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameOverScene.swift; sourceTree = "<group>"; };
 		97BE271A2F2501F5004E2B60 /* GameBaloonsScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameBaloonsScene.swift; sourceTree = "<group>"; };
 		97BE271C2F2527F4004E2B60 /* DressUpScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DressUpScene.swift; sourceTree = "<group>"; };
 		97D08E8C2ED89F900074DFA0 /* MapScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapScene.swift; sourceTree = "<group>"; };
 		97DDBF5D2F1E79D40022D751 /* GameOverCCandyScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameOverCCandyScene.swift; sourceTree = "<group>"; };
+		97E026752F5085B100218960 /* gameOverSound.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = gameOverSound.mp3; sourceTree = "<group>"; };
+		97E026772F50896A00218960 /* mapSound.flac */ = {isa = PBXFileReference; lastKnownFileType = file; path = mapSound.flac; sourceTree = "<group>"; };
+		97E026792F508AE100218960 /* gameSound.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = gameSound.wav; sourceTree = "<group>"; };
+		97E0267B2F50914A00218960 /* ToyGunSound.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = ToyGunSound.wav; sourceTree = "<group>"; };
+		97E0267D2F5097B900218960 /* ShopSound.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = ShopSound.wav; sourceTree = "<group>"; };
+		97E0267F2F50988A00218960 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		97F8DDEF2F41145D00A39805 /* WheelOfFortune.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WheelOfFortune.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -133,6 +149,8 @@
 		851E9FD62EB3F9E900BC0DEA /* Critter Carnival */ = {
 			isa = PBXGroup;
 			children = (
+				97E0267F2F50988A00218960 /* README.md */,
+				97866EFF2F4A29F200528CA1 /* ButtonAnimations.swift */,
 				974308182F341455007122E0 /* GameCharacter.swift */,
 				972571A72EF8A73E00155295 /* Base.lproj */,
 				972571A12EF8A72A00155295 /* SKScene+Extensions.swift */,
@@ -143,6 +161,7 @@
 				851E9FD72EB3F9E900BC0DEA /* AppDelegate.swift */,
 				851E9FD92EB3F9E900BC0DEA /* GameScene.sks */,
 				851E9FDB2EB3F9E900BC0DEA /* Actions.sks */,
+				9756382E2F434AEE0021FB25 /* StartScene.swift */,
 				97D08E8C2ED89F900074DFA0 /* MapScene.swift */,
 				851E9FDD2EB3F9E900BC0DEA /* GameScene.swift */,
 				97955EF82ECCD47600C49622 /* GameOverScene.swift */,
@@ -155,7 +174,12 @@
 				851E9FE12EB3F9E900BC0DEA /* Main.storyboard */,
 				851E9FE42EB3F9EF00BC0DEA /* Assets.xcassets */,
 				8523A8982EBA894F000288DF /* Rye-Regular.ttf */,
-				85E231E92EB518D500331871 /* ToyGunSound.wav */,
+				9755BECD2F4E177B0027490D /* happyMusic.aiff */,
+				97E026752F5085B100218960 /* gameOverSound.mp3 */,
+				97E026772F50896A00218960 /* mapSound.flac */,
+				97E026792F508AE100218960 /* gameSound.wav */,
+				97E0267D2F5097B900218960 /* ShopSound.wav */,
+				97E0267B2F50914A00218960 /* ToyGunSound.wav */,
 				8523A8962EBA8050000288DF /* PoofSound.wav */,
 				851E9FE62EB3F9EF00BC0DEA /* LaunchScreen.storyboard */,
 			);
@@ -298,16 +322,22 @@
 		851E9FD22EB3F9E900BC0DEA /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
-				85E231EA2EB518D500331871 /* ToyGunSound.wav in Resources */,
 				9725719F2EF8A6D500155295 /* LaunchScreen.storyboard in Resources */,
 				972571A02EF8A6D500155295 /* Main.storyboard in Resources */,
 				851E9FE32EB3F9E900BC0DEA /* Main.storyboard in Resources */,
+				97E026762F5085B100218960 /* gameOverSound.mp3 in Resources */,
 				972571A82EF8A73E00155295 /* Main.storyboard in Resources */,
+				97E0267E2F5097B900218960 /* ShopSound.wav in Resources */,
+				97E026802F50989600218960 /* README.md in Resources */,
 				972571A92EF8A73E00155295 /* LaunchScreen.storyboard in Resources */,
 				8523A8992EBA894F000288DF /* Rye-Regular.ttf in Resources */,
 				851E9FDA2EB3F9E900BC0DEA /* GameScene.sks in Resources */,
 				851E9FE52EB3F9EF00BC0DEA /* Assets.xcassets in Resources */,
 				851E9FE82EB3F9EF00BC0DEA /* LaunchScreen.storyboard in Resources */,
+				97E0267C2F50914A00218960 /* ToyGunSound.wav in Resources */,
+				97E026782F50896A00218960 /* mapSound.flac in Resources */,
+				97E0267A2F508AE100218960 /* gameSound.wav in Resources */,
+				9755BECE2F4E177C0027490D /* happyMusic.aiff in Resources */,
 				851E9FDC2EB3F9E900BC0DEA /* Actions.sks in Resources */,
 				8523A8972EBA8051000288DF /* PoofSound.wav in Resources */,
 			);
@@ -328,6 +358,7 @@
 		851E9FD02EB3F9E900BC0DEA /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
+				97866F002F4A29FC00528CA1 /* ButtonAnimations.swift in Sources */,
 				97DDBF5E2F1E79E60022D751 /* GameOverCCandyScene.swift in Sources */,
 				974308192F34145D007122E0 /* GameCharacter.swift in Sources */,
 				97D08E8D2ED89F9E0074DFA0 /* MapScene.swift in Sources */,
@@ -341,6 +372,7 @@
 				97BE271B2F250201004E2B60 /* GameBaloonsScene.swift in Sources */,
 				97955EF92ECCD47600C49622 /* GameOverScene.swift in Sources */,
 				851E9FD82EB3F9E900BC0DEA /* AppDelegate.swift in Sources */,
+				9756382F2F434AF70021FB25 /* StartScene.swift in Sources */,
 				972571A22EF8A72A00155295 /* SKScene+Extensions.swift in Sources */,
 			);
 		};

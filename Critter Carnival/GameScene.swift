@@ -13,13 +13,17 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
 
     private let scoreLabel = SKLabelNode(fontNamed: "Rye-Regular")
     private let livesLabel = SKLabelNode(fontNamed: "Rye-Regular")
+    private let ammoLabel = SKLabelNode(fontNamed: "Rye-Regular")
     private let exitLabel = SKLabelNode(fontNamed: "Rye-Regular")
-    // Will be initialized from the selected character (or default) in setupPlayer()
+    private let tapLabel = SKLabelNode(fontNamed: "Rye-Regular")
+    
     private var player = SKSpriteNode()
     private let tapToStartLabel = SKLabelNode(fontNamed: "Rye-Regular")
+    private var backgroundNode: SKSpriteNode?
 
     private var levelNumber = 0
     private var livesNumber = 5
+    private var ammoNumber = 20
 
     private let bulletSound = SKAction.playSoundFileNamed("ToyGunSound.wav", waitForCompletion: false)
     private let explosionSound = SKAction.playSoundFileNamed("PoofSound", waitForCompletion: false)
@@ -50,6 +54,10 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         fatalError("init(coder:) has not been implemented")
     }
 
+    
+    
+    
+    
     override func didMove(to view: SKView) {
         setupScene()
     }
@@ -62,6 +70,11 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         setupPlayer()
         setupLabels()
         setupTapToStartLabel()
+        
+        GameManager.playMusic(
+               named: GameConstants.Music.mapSound,
+               in: self
+        )
     }
 
     private func setupBackground() {
@@ -70,14 +83,7 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     }
 
     private func setupPlayer() {
-        if let selected = GameManager.shared.selectedCharacter {
-            player = selected.makeSprite()
-        } else {
-            if let firstID = GameManager.shared.firstUnlockedCharacterID() {
-                let defaultCharacter = GameCharacter(imageName: firstID)
-                player = defaultCharacter.makeSprite()
-            }
-        }
+        player = GameManager.shared.currentCharacter.makeSprite()
 
         player.setScale(GameConstants.Physics.playerScale)
         player.position = CGPoint(x: size.width / 2, y: size.height * 0.2)
@@ -92,43 +98,87 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
 
     private func setupLabels() {
         scoreLabel.text = "Score: 0"
-        scoreLabel.fontSize = GameConstants.Layout.scoreFontSize
-        scoreLabel.fontColor = .white
+        scoreLabel.fontSize = GameConstants.Layout.titleFontSize
+        scoreLabel.fontColor = SKScene.mainColor.primaryLabelColor
         scoreLabel.horizontalAlignmentMode = .left
-        scoreLabel.position = CGPoint(x: size.width * 0.3, y: size.height * 0.9)
-        scoreLabel.zPosition = 100
+        scoreLabel.position = CGPoint(x: size.width * 0.25, y: size.height * 0.92)
+        scoreLabel.zPosition = 15
         addChild(scoreLabel)
 
         livesLabel.text = "Lives: \(livesNumber)"
-        livesLabel.fontSize = GameConstants.Layout.scoreFontSize
-        livesLabel.fontColor = .white
+        livesLabel.fontSize = GameConstants.Layout.titleFontSize
+        livesLabel.fontColor = SKScene.mainColor.primaryLabelColor
         livesLabel.horizontalAlignmentMode = .right
-        livesLabel.position = CGPoint(x: size.width * 0.7, y: size.height * 0.9)
-        livesLabel.zPosition = 100
+        livesLabel.position = CGPoint(x: size.width * 0.7, y: size.height * 0.92)
+        livesLabel.zPosition = 15
         addChild(livesLabel)
         
-        exitLabel.text = "Exit"
+        ammoLabel.text = "Ammo: \(ammoNumber)"
+        ammoLabel.fontSize = GameConstants.Layout.titleFontSize
+        ammoLabel.fontColor = SKScene.mainColor.primaryLabelColor
+        ammoLabel.horizontalAlignmentMode = .left
+        ammoLabel.position = CGPoint(x: size.width * 0.25, y: size.height * 0.9)
+        ammoLabel.zPosition = 15
+        addChild(ammoLabel)
+        
+        exitLabel.text = "Exit..."
         exitLabel.fontSize = GameConstants.Layout.buttonFontSize
-        exitLabel.fontColor = .white
-        exitLabel.position = CGPoint(x: size.width / 2, y: size.height / 7 - GameConstants.Layout.buttonYOffset)
+        exitLabel.fontColor = SKScene.mainColor.primaryLabelColor
+        exitLabel.position = CGPoint(x: size.width * GameConstants.Layout.exitButtonPosition.x,
+                                     y: size.height * GameConstants.Layout.exitButtonPosition.y)
         exitLabel.name = "exitButton"
-        exitLabel.zPosition = 100
+        exitLabel.zPosition = 45
         addChild(exitLabel)
-        //here
     }
 
     private func setupTapToStartLabel() {
-        tapToStartLabel.text = "Tap to begin"
-        tapToStartLabel.fontSize = GameConstants.Layout.tapToStartFontSize
-        tapToStartLabel.fontColor = .white
+        backgroundNode = SKSpriteNode(imageNamed: "TranslucentBackground")
+        backgroundNode!.size = CGSize(width: size.width, height: size.height)
+        backgroundNode!.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        backgroundNode!.zPosition = 50
+        addChild(backgroundNode!)
+        
+        /*tapToStartLabel.text = "Tap to begin"
+        tapToStartLabel.fontSize = GameConstants.Layout.scoreFontSize
+        tapToStartLabel.fontColor = SKScene.mainColor.primaryLabelColor
         tapToStartLabel.position = CGPoint(x: size.width / 2, y: size.height / 2)
-        tapToStartLabel.zPosition = 6
-        addChild(tapToStartLabel)
+        tapToStartLabel.zPosition = 21
+        addChild(tapToStartLabel)*/
+        
+        let tapButton = createImageButton(
+        imageName: "StartButton",
+        position: CGPoint(x: size.width / 2, y: size.height * 0.57),
+        name: "tapButton"
+        )
+        tapButton.zPosition = 52
+        addChild(tapButton)
+            
+        tapLabel.text = "TAP TO BEGIN"
+        tapLabel.fontSize = 40
+        tapLabel.fontColor = mainColor.primaryLabelColor
+        tapLabel.horizontalAlignmentMode = .center
+        tapLabel.verticalAlignmentMode = .center
+        tapLabel.zPosition = 54
+        tapLabel.position = .zero
+            
+        tapButton.addChild(tapLabel)
     }
 
+    
+    
+    
+    
     private func startGame() {
         currentGameState = .inGame
-        tapToStartLabel.run(SKAction.sequence([.fadeOut(withDuration: 0.5), .removeFromParent()]))
+        //tapToStartLabel.run(SKAction.sequence([.fadeOut(withDuration: 0.5), .removeFromParent()]))
+        
+        if let tapButton = childNode(withName: "tapButton") {
+            tapButton.removeFromParent()
+        }
+        
+        backgroundNode?.removeFromParent()
+        backgroundNode = nil
+        
         startNewLevel()
     }
 
@@ -144,13 +194,13 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
 
     private func spawnEnemy() {
         let yPositions: [CGFloat] = [
-            gameArea.minY + gameArea.height * 0.41,
-            gameArea.minY + gameArea.height * 0.49,
+            gameArea.minY + gameArea.height * 0.4,
+            gameArea.minY + gameArea.height * 0.5,
             gameArea.minY + gameArea.height * 0.59,
             gameArea.minY + gameArea.height * 0.69
         ]
         
-        //Ducks are moving from left to right only - change that :)
+        //Ducks are moving from left to right only
         
         let randomY = yPositions.randomElement()!
 
@@ -183,6 +233,15 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
             runGameOver()
         }
     }
+    
+    private func loseAmmo(){
+        ammoNumber -= 1
+        ammoLabel.text = "Ammo: \(ammoNumber)"
+        
+        if ammoNumber == 0 {
+               runGameOver()
+        }
+    }
 
     private func runGameOver() {
         currentGameState = .postGame
@@ -197,17 +256,22 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     }
 
     
+    
+    // MARK: - touchesBegan
+    
+    
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         handleTouch(touches) { nodeName in
             if nodeName == "exitButton" {
-                self.transitionToScene(MapScene(size: self.size))
+                runGameOver()
             }
         }
 
-        if currentGameState == .preGame {
+        if currentGameState == .preGame {//runs on EVERY touch, not the button
             startGame()
         } else if currentGameState == .inGame {
             fireBullet()
+            loseAmmo()
         }
     }
 
@@ -221,8 +285,8 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         player.position.x += amountDragged
 
         // Keep player within game area bounds
-        let minX = gameArea.minX + player.size.width / 2
-        let maxX = gameArea.maxX - player.size.width / 2
+        let minX = gameArea.minX + player.size.width * 0.7
+        let maxX = gameArea.maxX - player.size.width * 0.7
         player.position.x = max(minX, min(maxX, player.position.x))
     }
 
